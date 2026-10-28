@@ -1,0 +1,371 @@
+<title>증권 리포트 요약</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* 레이아웃: 왼쪽은 리포트 넣는 칸, 오른쪽은 요약지. 좁은 화면에서는 위아래로 쌓임 */
+:root {
+  --bg: #f3f5f8;
+  --paper: #ffffff;
+  --ink: #18202b;
+  --muted: #5d6878;
+  --line: #dde2ea;
+  --accent: #1f4fbf;
+  --accent-soft: #e6edfb;
+  --up: #c8323a;      /* 국내 시장 관례: 상승·매수 = 빨강 */
+  --up-soft: #fbe9ea;
+  --down: #1f5fd1;    /* 하락·매도 = 파랑 */
+  --down-soft: #e5eefc;
+  --hold: #6b7280;
+  --hold-soft: #eef0f3;
+  --warn-soft: #fff6e0;
+  --warn: #8a5a00;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --paper: #181e27; --ink: #e7ebf1; --muted: #9aa5b5; --line: #2a3340;
+    --accent: #7ea2ff; --accent-soft: #1d2a45; --up: #ff7a80; --up-soft: #3a1d22;
+    --down: #7aa8ff; --down-soft: #1a2a45; --hold: #a3abb8; --hold-soft: #262d38;
+    --warn-soft: #3a2f14; --warn: #f0c46a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --paper: #181e27; --ink: #e7ebf1; --muted: #9aa5b5; --line: #2a3340;
+  --accent: #7ea2ff; --accent-soft: #1d2a45; --up: #ff7a80; --up-soft: #3a1d22;
+  --down: #7aa8ff; --down-soft: #1a2a45; --hold: #a3abb8; --hold-soft: #262d38;
+  --warn-soft: #3a2f14; --warn: #f0c46a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body);
+  font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+header h1 { font-size: 26px; font-weight: 700; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); }
+.grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+.drop {
+  border: 1.5px dashed var(--line); border-radius: 8px; padding: 22px 14px; text-align: center;
+  cursor: pointer; color: var(--muted); transition: border-color .15s, background .15s;
+}
+.drop:hover, .drop.over, .drop:focus-visible { border-color: var(--accent); background: var(--accent-soft); outline: none; }
+.drop strong { display: block; color: var(--ink); font-weight: 600; }
+.file-chip { display: flex; gap: 8px; align-items: center; background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 8px 10px; font-size: 13px; font-weight: 500; min-width: 0; }
+.file-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.file-chip button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; padding: 0 2px; }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+textarea {
+  width: 100%; min-height: 150px; resize: vertical; border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 12px; font: inherit; font-size: 14px; background: var(--bg); color: var(--ink);
+}
+textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn {
+  appearance: none; border: 0; border-radius: 8px; padding: 12px 16px; font: inherit; font-weight: 600;
+  background: var(--accent); color: var(--paper); cursor: pointer;
+}
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible, .ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ghost { appearance: none; background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.ghost:hover { border-color: var(--accent); }
+.status { font-size: 13px; color: var(--muted); min-height: 1.4em; }
+.status.err { color: var(--up); }
+.note { font-size: 12px; color: var(--muted); }
+
+/* 요약지 */
+.sheet { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.sheet-top { padding: 20px 22px 18px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.example-tag { align-self: flex-start; background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600; border-radius: 4px; padding: 2px 8px; }
+.meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.company { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.company h2 { margin: 0; font-size: 24px; font-weight: 700; }
+.company .ticker { font-family: var(--f-num); color: var(--muted); font-size: 14px; }
+.oneline { margin: 0; font-size: 17px; font-weight: 500; text-wrap: balance; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+@media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile { padding: 14px 22px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); min-width: 0; }
+.tile:last-child { border-right: 0; }
+@media (max-width: 560px) { .tile:nth-child(2) { border-right: 0; } .tile:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+.tile .k { font-size: 12px; color: var(--muted); font-weight: 500; }
+.tile .v { font-family: var(--f-num); font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tile .s { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.pill { align-self: flex-start; font-family: var(--f-body); font-size: 15px; font-weight: 700; padding: 2px 12px; border-radius: 999px; }
+.pill.buy { background: var(--up-soft); color: var(--up); }
+.pill.sell { background: var(--down-soft); color: var(--down); }
+.pill.hold { background: var(--hold-soft); color: var(--hold); }
+.up { color: var(--up); } .down { color: var(--down); }
+.body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 22px; }
+.body h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+.three { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: n; }
+.three li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; counter-increment: n; max-width: 68ch; }
+.three li::before { content: counter(n); font-family: var(--f-num); font-weight: 600; color: var(--accent); }
+.points { display: flex; flex-direction: column; gap: 12px; }
+.point { max-width: 68ch; }
+.point b { display: block; font-weight: 600; }
+.point p { margin: 2px 0 0; color: var(--muted); }
+.risks { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; max-width: 68ch; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td { padding: 7px 0; border-bottom: 1px solid var(--line); }
+td:last-child { text-align: right; font-family: var(--f-num); font-variant-numeric: tabular-nums; padding-left: 16px; white-space: nowrap; }
+.sheet-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.thinking { padding: 60px 22px; text-align: center; color: var(--muted); display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.bar { width: 160px; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; position: relative; }
+.bar::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--accent); animation: slide 1.2s ease-in-out infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .bar::after { animation: none; width: 100%; opacity: .5; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>증권 리포트 요약</h1>
+    <p>증권사 리포트를 넣으면 투자의견, 목표주가, 핵심 근거, 위험 요인만 골라 한 장으로 정리합니다.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-label="리포트 넣기">
+      <div class="label">리포트 넣기</div>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="PDF 파일 선택">
+        <strong>PDF 파일을 여기에 끌어다 놓으세요</strong>
+        또는 눌러서 파일 고르기
+      </div>
+      <input type="file" id="file" accept="application/pdf,.pdf,.txt" hidden>
+      <div class="file-chip" id="chip" hidden><span id="chipName"></span><button type="button" id="chipX" aria-label="파일 빼기">✕</button></div>
+      <div class="or">또는</div>
+      <textarea id="text" placeholder="리포트 내용을 복사해서 붙여넣으세요"></textarea>
+      <button class="btn" id="go" type="button">요약하기</button>
+      <div class="status" id="status" role="status"></div>
+      <p class="note">요약은 AI가 만든 것이라 숫자가 틀릴 수 있습니다. 투자 결정 전에는 꼭 원문을 확인하세요.</p>
+    </section>
+
+    <section class="sheet" id="sheet" aria-live="polite"></section>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const EXAMPLE = {
+  company: "한빛반도체", ticker: "000000", broker: "예시증권", analyst: "홍길동", date: "2026.10.20",
+  opinion: "매수", opinionNote: "유지",
+  targetPrice: "92,000원", previousTarget: "80,000원", currentPrice: "71,400원", upside: "+28.9%",
+  oneLine: "HBM 장비 수주가 늘면서 내년 이익이 크게 좋아질 것으로 보고 목표주가를 올렸습니다.",
+  summary: [
+    "3분기 영업이익 412억 원으로 시장 예상보다 11% 많았습니다.",
+    "고객사 HBM 증설로 4분기 수주가 역대 최대 수준이 될 전망입니다.",
+    "내년 실적 추정치를 올려 목표주가를 80,000원에서 92,000원으로 높였습니다."
+  ],
+  points: [
+    { title: "수주 증가", detail: "4분기 신규 수주 1,850억 원 예상, 전년 같은 기간보다 64% 늘어난 규모입니다." },
+    { title: "이익률 개선", detail: "고부가 장비 비중이 커지며 영업이익률이 18%에서 22%로 오를 것으로 봅니다." },
+    { title: "주가 매력", detail: "내년 예상 PER 11배로 동종 업체 평균 15배보다 낮습니다." }
+  ],
+  risks: ["주요 고객사의 투자 계획 연기", "환율 하락에 따른 수출 이익 감소", "경쟁사 신제품 출시"],
+  numbers: [
+    { label: "2026년 매출 (예상)", value: "6,120억 원" },
+    { label: "2026년 영업이익 (예상)", value: "1,240억 원" },
+    { label: "2027년 영업이익 (예상)", value: "1,610억 원" },
+    { label: "2027년 PER (예상)", value: "11.0배" }
+  ]
+};
+
+let sample = null, pdfFile = null, ctl = null, lastData = null;
+(window.claude?.use ? claude.use("sample") : Promise.resolve(null)).then((s) => { sample = s; if (!s) setStatus("이 화면에서는 AI 요약을 쓸 수 없습니다. claude.ai에서 열어주세요.", true); });
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function setStatus(msg, err) { const s = $("status"); s.textContent = msg || ""; s.classList.toggle("err", !!err); }
+function opinionClass(o) { o = String(o || ""); if (/매수|buy|비중확대|outperform/i.test(o)) return "buy"; if (/매도|sell|비중축소|underperform/i.test(o)) return "sell"; return "hold"; }
+
+function tile(k, v, s, vcls) {
+  const t = el("div", "tile"); t.append(el("span", "k", k));
+  const val = el("span", vcls || "v", v || "—"); t.append(val);
+  if (s) t.append(el("span", "s", s)); return t;
+}
+
+function render(d, isExample) {
+  lastData = d;
+  const sheet = $("sheet"); sheet.replaceChildren();
+  const top = el("div", "sheet-top");
+  if (isExample) top.append(el("span", "example-tag", "예시 화면 · 가상의 회사입니다"));
+  const meta = el("div", "meta");
+  [d.broker, d.analyst && d.analyst + " 애널리스트", d.date].filter(Boolean).forEach((m) => meta.append(el("span", null, m)));
+  top.append(meta);
+  const co = el("div", "company"); co.append(el("h2", null, d.company || "회사명 없음"));
+  if (d.ticker) co.append(el("span", "ticker", d.ticker));
+  top.append(co);
+  if (d.oneLine) top.append(el("p", "oneline", d.oneLine));
+  sheet.append(top);
+
+  const tiles = el("div", "tiles");
+  tiles.append(tile("투자의견", d.opinion || "언급 없음", d.opinionNote, "pill " + opinionClass(d.opinion)));
+  tiles.append(tile("목표주가", d.targetPrice, d.previousTarget ? "이전 " + d.previousTarget : ""));
+  tiles.append(tile("현재주가", d.currentPrice, "리포트 작성 시점"));
+  const up = String(d.upside || "");
+  tiles.append(tile("상승여력", up, "", "v " + (up.startsWith("-") ? "down" : up ? "up" : "")));
+  sheet.append(tiles);
+
+  const body = el("div", "body");
+  if (d.summary?.length) {
+    const sec = el("div"); sec.append(el("h3", null, "세 줄 요약"));
+    const ol = el("ol", "three"); d.summary.slice(0, 3).forEach((s) => ol.append(el("li", null, s))); sec.append(ol); body.append(sec);
+  }
+  if (d.points?.length) {
+    const sec = el("div"); sec.append(el("h3", null, "핵심 근거"));
+    const box = el("div", "points");
+    d.points.forEach((p) => { const pt = el("div", "point"); pt.append(el("b", null, p.title)); pt.append(el("p", null, p.detail)); box.append(pt); });
+    sec.append(box); body.append(sec);
+  }
+  if (d.risks?.length) {
+    const sec = el("div"); sec.append(el("h3", null, "위험 요인"));
+    const ul = el("ul", "risks"); d.risks.forEach((r) => ul.append(el("li", null, r))); sec.append(ul); body.append(sec);
+  }
+  if (d.numbers?.length) {
+    const sec = el("div"); sec.append(el("h3", null, "주요 숫자"));
+    const wrap = el("div", "table-wrap"); const tb = el("table");
+    d.numbers.forEach((n) => { const tr = el("tr"); tr.append(el("td", null, n.label)); tr.append(el("td", null, n.value)); tb.append(tr); });
+    wrap.append(tb); sec.append(wrap); body.append(sec);
+  }
+  sheet.append(body);
+
+  const foot = el("div", "sheet-foot");
+  foot.append(el("span", "note", isExample ? "왼쪽에 리포트를 넣으면 이 자리에 요약이 나옵니다." : "원문과 숫자가 다를 수 있으니 확인 후 활용하세요."));
+  if (!isExample) {
+    const copy = el("button", "ghost", "요약 복사"); copy.type = "button"; copy.id = "copyBtn";
+    copy.onclick = () => copySummary(copy); foot.append(copy);
+  }
+  sheet.append(foot);
+}
+
+function asText(d) {
+  const lines = [`[${d.company || ""}${d.ticker ? " " + d.ticker : ""}] ${d.broker || ""} ${d.date || ""}`.trim(),
+    `투자의견 ${d.opinion || "-"} / 목표주가 ${d.targetPrice || "-"} / 현재주가 ${d.currentPrice || "-"} / 상승여력 ${d.upside || "-"}`];
+  if (d.oneLine) lines.push("", d.oneLine);
+  if (d.summary?.length) lines.push("", "세 줄 요약", ...d.summary.map((s, i) => `${i + 1}. ${s}`));
+  if (d.points?.length) lines.push("", "핵심 근거", ...d.points.map((p) => `- ${p.title}: ${p.detail}`));
+  if (d.risks?.length) lines.push("", "위험 요인", ...d.risks.map((r) => `- ${r}`));
+  return lines.join("\n");
+}
+async function copySummary(btn) {
+  const t = asText(lastData);
+  try { await navigator.clipboard.writeText(t); btn.textContent = "복사했습니다"; }
+  catch { $("text").value = t; $("text").select(); btn.textContent = "왼쪽 칸에서 복사하세요"; }
+  setTimeout(() => { btn.textContent = "요약 복사"; }, 2000);
+}
+
+function showThinking(msg) {
+  const sheet = $("sheet"); sheet.replaceChildren();
+  const box = el("div", "thinking"); box.append(el("div", "bar")); box.append(el("div", null, msg));
+  const stop = el("button", "ghost", "멈추기"); stop.type = "button"; stop.onclick = () => ctl?.abort(); box.append(stop);
+  sheet.append(box);
+}
+
+// 파일 고르기
+function pickFile(f) {
+  if (!f) return;
+  if (!/\.(pdf|txt)$/i.test(f.name)) { setStatus("PDF 또는 텍스트 파일만 넣을 수 있습니다.", true); return; }
+  pdfFile = f; $("chipName").textContent = f.name; $("chip").hidden = false; $("drop").hidden = true; setStatus("");
+}
+$("drop").onclick = () => $("file").click();
+$("drop").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
+$("file").onchange = (e) => pickFile(e.target.files[0]);
+$("chipX").onclick = () => { pdfFile = null; $("file").value = ""; $("chip").hidden = true; $("drop").hidden = false; };
+["dragenter", "dragover"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", (e) => pickFile(e.dataTransfer.files[0]));
+
+async function readPdf(file) {
+  if (/\.txt$/i.test(file.name)) return { text: await file.text(), images: [] };
+  if (!window.pdfjsLib) throw new Error("PDF를 읽는 도구를 불러오지 못했습니다. 내용을 복사해서 붙여넣어 주세요.");
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  let text = "";
+  for (let i = 1; i <= Math.min(pdf.numPages, 30); i++) {
+    const page = await pdf.getPage(i);
+    const c = await page.getTextContent();
+    text += `\n[${i}쪽]\n` + c.items.map((it) => it.str + (it.hasEOL ? "\n" : " ")).join("");
+  }
+  const images = [];
+  // 글자가 거의 없으면 스캔 문서로 보고 앞쪽 몇 장을 그림으로 보냄
+  if (text.replace(/\s|\[\d+쪽\]/g, "").length < 300) {
+    for (let i = 1; i <= Math.min(pdf.numPages, 4); i++) {
+      const page = await pdf.getPage(i);
+      const vp = page.getViewport({ scale: 1.6 });
+      const cv = document.createElement("canvas"); cv.width = vp.width; cv.height = vp.height;
+      await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      images.push(await new Promise((r) => cv.toBlob(r, "image/png")));
+    }
+  }
+  return { text, images };
+}
+
+const PROMPT = `너는 한국 증권사 리포트를 개인 투자자가 이해하기 쉽게 정리하는 도우미다.
+아래 리포트에서 주요 내용만 뽑아, 아래 형태의 JSON 하나로만 답하라. 다른 글은 쓰지 마라.
+리포트에 없는 내용은 지어내지 말고 빈 문자열("") 또는 빈 배열([])로 둬라. 모든 문장은 쉬운 한국어 존댓말로 짧게 써라.
+{
+ "company": "회사명", "ticker": "종목코드(6자리)", "broker": "증권사", "analyst": "애널리스트 이름", "date": "발간일 YYYY.MM.DD",
+ "opinion": "매수|중립|매도 중 하나 (Buy/Outperform은 매수, Hold/Neutral은 중립, Sell은 매도로 바꿈)",
+ "opinionNote": "유지/상향/하향/신규 등",
+ "targetPrice": "예: 92,000원", "previousTarget": "이전 목표주가, 없으면 \\"\\"", "currentPrice": "리포트 기준 현재주가",
+ "upside": "상승여력, 예: +28.9% (목표주가와 현재주가가 있으면 계산)",
+ "oneLine": "리포트 결론을 한 문장으로",
+ "summary": ["핵심 세 줄", "", ""],
+ "points": [{"title": "근거 이름(10자 이내)", "detail": "숫자를 포함한 한두 문장"}],
+ "risks": ["위험 요인"],
+ "numbers": [{"label": "예: 2026년 영업이익 (예상)", "value": "1,240억 원"}]
+}
+points는 3~5개, risks는 2~4개, numbers는 리포트의 핵심 실적·밸류에이션 숫자 3~6개로 하라.`;
+
+const ERRORS = {
+  not_granted: "AI 사용을 허락하지 않아 요약할 수 없습니다.",
+  sampling_disabled: "이 계정에서는 AI 요약을 쓸 수 없습니다.",
+  rate_limited: "요청이 너무 많습니다. 잠시 후 다시 눌러주세요.",
+  prompt_too_large: "리포트가 너무 깁니다. 핵심 부분만 붙여넣어 주세요.",
+  invalid_json: "요약을 정리하지 못했습니다. 다시 눌러주세요.",
+  refused: "이 내용은 요약할 수 없습니다. 다른 리포트로 시도해주세요.",
+  images_unavailable: "스캔된 PDF는 이 화면에서 읽을 수 없습니다. 내용을 복사해서 붙여넣어 주세요.",
+  session_expired: "다시 로그인한 뒤 시도해주세요."
+};
+
+$("go").onclick = async () => {
+  if (!sample) { setStatus("AI 요약을 쓸 수 없는 화면입니다. claude.ai에서 열어주세요.", true); return; }
+  const pasted = $("text").value.trim();
+  if (!pdfFile && !pasted) { setStatus("PDF 파일을 넣거나 내용을 붙여넣어 주세요.", true); return; }
+  $("go").disabled = true; setStatus("");
+  const prev = lastData;
+  try {
+    let text = pasted, images = [];
+    if (pdfFile) { showThinking("PDF를 읽는 중입니다…"); ({ text, images } = await readPdf(pdfFile)); }
+    text = text.slice(0, 60000);
+    const opts = { modelTier: "default" };
+    if (images.length) {
+      const lim = await sample.limits().catch(() => null);
+      if (!lim?.images) throw { code: "images_unavailable" };
+      opts.images = images.slice(0, lim.images.maxCount);
+    }
+    if (!images.length && text.replace(/\s/g, "").length < 100) throw new Error("읽을 수 있는 글자가 너무 적습니다. 내용을 복사해서 붙여넣어 주세요.");
+    ctl = new AbortController(); opts.signal = ctl.signal;
+    showThinking("리포트를 읽고 요약하는 중입니다. 30초~1분쯤 걸립니다.");
+    const input = PROMPT + "\n\n--- 리포트 ---\n" + (images.length ? "(첨부한 리포트 페이지 그림을 읽어라)" : text);
+    const data = await sample.json(input, opts);
+    if (!data || typeof data !== "object") throw { code: "invalid_json" };
+    render(data, false); setStatus("요약을 마쳤습니다.");
+  } catch (e) {
+    if (prev) render(prev, prev === EXAMPLE); else render(EXAMPLE, true);
+    if (e?.code === "cancelled") setStatus("요약을 멈췄습니다.");
+    else if (e?.code) setStatus(ERRORS[e.code] || "잠시 문제가 생겼습니다. 다시 눌러주세요.", true);
+    else setStatus(e?.message || "파일을 읽지 못했습니다. 내용을 붙여넣어 주세요.", true);
+  } finally { $("go").disabled = false; }
+};
+
+render(EXAMPLE, true);
+</script>
