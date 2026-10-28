@@ -325,6 +325,8 @@ async function buildRequest() {
 
 $("go").onclick = async () => {
   const pasted = $("text").value.trim();
+  // 파일을 더블클릭해서 열면 요약 서버(/api/summarize)가 없으므로 미리 안내
+  if (!/^https?:$/.test(location.protocol)) { setStatus("요약은 Vercel에 배포한 주소(https://…vercel.app)에서만 동작합니다. 파일을 직접 열면 서버가 없어 요약할 수 없습니다.", true); return; }
   if (!pdfFile && !pasted) { setStatus("PDF 파일을 넣거나 내용을 붙여넣어 주세요.", true); return; }
   if (!pdfFile && pasted.length < 100) { setStatus("내용이 너무 짧습니다. 리포트 본문을 더 붙여넣어 주세요.", true); return; }
   $("go").disabled = true; setStatus("");
