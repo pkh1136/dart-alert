@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "travel-video",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5178", "--directory", "여행영상"],
+      "port": 5178
+    },
+    {
+      "name": "dart-alert",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["공시알림/server.js"],
+      "port": 3939
+    },
+    {
+      "name": "daily-market-news",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8000", "--directory", "daily-market-news/_site"],
+      "port": 8000
+    },
+    {
+      "name": "daily-market-news-subpath",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8001", "--directory", "C:\\Users\\Jake\\AppData\\Local\\Temp\\claude\\e28d21800a6e5a5d\\729cbdbe-048e-4891-943e-8bc697ed9a8a\\scratchpad\\subpath"],
+      "port": 8001
+    }
+  ]
+}

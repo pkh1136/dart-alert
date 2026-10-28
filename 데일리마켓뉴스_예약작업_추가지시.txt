@@ -1,0 +1,82 @@
+
+## 5. 웹사이트 반영 (GitHub pkh1136/daily-market-news) — 3단계 발송 뒤, 4단계 보고 전에 수행
+메일 발송이 끝난 뒤(발송이 실패했어도) 같은 기사 목록을 사용자의 공개 사이트 https://pkh1136.github.io/daily-market-news/ 에 올린다. 이 단계가 실패해도 메일은 다시 보내지 않으며, 원인만 4단계 보고에 한 줄로 덧붙인다. 4단계 보고에는 "사이트 반영 여부(blob_sha 일치)"도 함께 적는다.
+1) 아래 export_site.py 를 /home/claude/digest/tools/export_site.py 로 **그대로** 저장한다(Write 도구). digest_tools.py 와 같은 폴더여야 한다.
+2) THEME 작성: 오늘 기사 제목들을 보고 그날의 흐름을 한 줄(40자 이내, 한국어)로 직접 쓴다. 예: "엔비디아에 쏠린 월가, 코스피는 4거래일 연속 반등". 기사 문장을 그대로 옮기거나 따옴표로 인용하지 않는다. 지수 수치 등 확인하지 않은 숫자는 넣지 않는다.
+3) `python3 -I /home/claude/digest/tools/export_site.py /home/claude/digest/work/manifest.json /home/claude/digest/out /home/claude/digest/work/site_YYYY-MM-DD.json YYYY-MM-DD EDITION "LABEL" "TITLE" "THEME"`
+   - YYYY-MM-DD는 KST 오늘 날짜, EDITION은 A 또는 B, LABEL은 웹페이지와 같다. TITLE은 웹페이지용 TITLE(이모지 없는 것: "M월 D일 X요일, 좋은 아침입니다" 또는 "M월 D일 X요일, 주말에 읽어볼 만한 이슈").
+   - 사진(status.json의 photo, 즉 인물 검토를 통과한 것)인 기사만 원본 이미지 주소가 들어가고, 나머지는 사이트에서 색상 타일로 보인다.
+   - 스크립트가 사이트 빌드와 같은 규칙(필수 키, 카테고리 이름, http(s) URL, id 중복)으로 검사한다. `ERROR`가 출력되고 종료 코드가 1이면 업로드하지 말고 그 출력을 보고한다.
+   - 성공하면 마지막 줄에 `blob_sha=<40자> bytes=<n> items=<n>` 이 나온다. blob_sha를 기억한다.
+4) GitHub 커넥터 도구를 ToolSearch로 불러온다(쿼리 예: "github get_file_contents create_or_update_file"). 도구가 없으면 이 단계를 건너뛰고 "GitHub 커넥터 없음"이라고 보고한다.
+5) get_file_contents 로 owner=pkh1136, repo=daily-market-news, path=data/YYYY-MM-DD.json, ref=refs/heads/main 을 조회한다. 파일이 있으면 그 blob SHA를 OLD_SHA로 기억하고(같은 날 다시 실행되면 덮어쓰기), 없으면(404) 새 파일이다.
+6) Read 도구로 /home/claude/digest/work/site_YYYY-MM-DD.json 을 읽고, create_or_update_file 을 owner=pkh1136, repo=daily-market-news, branch=main, path=data/YYYY-MM-DD.json, message="YYYY-MM-DD 호", content=파일 내용 **전체를 한 글자도 바꾸지 않고 그대로**(줄바꿈 포함, 마지막 줄바꿈까지), 파일이 있었으면 sha=OLD_SHA 로 호출한다.
+7) 응답의 content.sha 가 3)의 blob_sha 와 같은지 확인한다. 다르면 옮겨 적는 중에 내용이 바뀐 것이므로 5)~6)을 한 번만 다시 한다(이때 OLD_SHA는 방금 올라간 파일의 SHA). 그래도 다르면 "사이트 파일 불일치"라고 보고한다.
+규칙: data/YYYY-MM-DD.json 한 파일 외에는 저장소의 어떤 파일도 만들거나 고치거나 지우지 않는다. 브랜치·PR을 만들지 않는다. 거부·충돌 오류가 나면 우회하지 말고 오류 메시지를 그대로 보고한다. 업로드하면 GitHub Actions가 사이트를 다시 빌드해 배포하므로 따로 기다리거나 확인하지 않는다.
+
+### export_site.py (그대로 저장)
+```python
+import json, sys, os, re, hashlib
+# usage: export_site.py manifest.json outdir out.json DATE EDITION "LABEL" "TITLE" "THEME"
+# Writes data/YYYY-MM-DD.json for pkh1136/daily-market-news and prints its git blob sha.
+man = json.load(open(sys.argv[1], encoding="utf-8")); outdir = sys.argv[2]; out = sys.argv[3]
+date, ed, label, title, theme = (sys.argv[4:9] + [""] * 5)[:5]
+CATS = ["시장", "증권·금융", "산업", "기업·IB", "우주항공", "세계정치", "글로벌경제", "읽을거리", "전망"]
+def load(name):
+    try:
+        return json.load(open(os.path.join(outdir, name), encoding="utf-8"))
+    except Exception:
+        return {}
+st = load("status.json"); imgs = load("imgs.json")
+def http(u):
+    return isinstance(u, str) and re.match(r"^https?://[^/\s]+", u) is not None
+_dt = None
+def photo_url(v):
+    # 사진(status=photo, 인물 검토 통과)인 기사만 원본 이미지 URL을 쓴다. digest_tools.og_image 재사용.
+    global _dt
+    u = v.get("img") or imgs.get(v.get("id"))
+    if u:
+        return u
+    try:
+        if _dt is None:
+            import importlib.util
+            p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "digest_tools.py")
+            spec = importlib.util.spec_from_file_location("digest_tools", p)
+            _dt = importlib.util.module_from_spec(spec); spec.loader.exec_module(_dt)
+        return _dt.og_image(v["url"])
+    except Exception:
+        return None
+errs = []
+if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date): errs.append("date 형식 오류: " + date)
+if ed not in ("A", "B"): errs.append("edition 오류: " + ed)
+if not label.strip() or not title.strip(): errs.append("label/title 비어 있음")
+items = []; seen = set()
+for v in man:
+    iid = v.get("id", "?")
+    it = {}
+    for k in ("id", "cat", "url", "title", "time", "src"):
+        val = v.get(k)
+        if not isinstance(val, str) or not val.strip():
+            errs.append(f"[{iid}] {k} 없음")
+        it[k] = (val or "").strip() if isinstance(val, str) else val
+    if iid in seen: errs.append(f"[{iid}] id 중복")
+    seen.add(iid)
+    if it.get("cat") not in CATS: errs.append(f"[{iid}] 알 수 없는 cat: {it.get('cat')}")
+    if not http(it.get("url")): errs.append(f"[{iid}] url이 http(s)가 아님")
+    if isinstance(v.get("kw"), str) and v["kw"].strip(): it["kw"] = v["kw"].strip()
+    if st.get(iid) == "photo":
+        u = photo_url(v)
+        if http(u): it["img"] = u
+    items.append(it)
+if not items: errs.append("items 없음")
+if errs:
+    for e in errs: print("ERROR", e)
+    sys.exit(1)
+d = {"date": date, "edition": ed, "label": label.strip(), "title": title.strip()}
+if theme.strip(): d["theme"] = theme.strip()
+d["items"] = items
+s = json.dumps(d, ensure_ascii=False, indent=1) + "\n"
+b = s.encode("utf-8")
+open(out, "wb").write(b)
+print(f"blob_sha={hashlib.sha1(b'blob %d' % len(b) + bytes([0]) + b).hexdigest()} bytes={len(b)} items={len(items)}")
+```

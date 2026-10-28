@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DART 공시 알림</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232f5bd3'/><path d='M16 7a6 6 0 0 0-6 6v4l-2 3h16l-2-3v-4a6 6 0 0 0-6-6zm-2.5 15a2.5 2.5 0 0 0 5 0z' fill='white'/></svg>">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <h1>DART 공시 알림</h1>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">불러오는 중…</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <h2>관심 회사</h2>
+    <div class="search">
+      <input id="searchInput" type="search" placeholder="상장사 이름 또는 종목코드 (예: 삼성전자, 005930)" autocomplete="off">
+      <ul id="searchResults" class="results" hidden></ul>
+    </div>
+    <p class="msg" id="searchMsg"></p>
+    <ul id="watchList" class="watch"></ul>
+    <p class="empty" id="watchEmpty">아직 관심 회사가 없습니다. 위에서 검색해 추가하세요.</p>
+  </section>
+
+  <section class="card settings">
+    <label>새로고침
+      <select id="interval">
+        <option value="1">1분</option>
+        <option value="5">5분</option>
+        <option value="10">10분</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="sound"> 알림음</label>
+    <button id="notifyBtn" type="button">데스크톱 알림 허용</button>
+    <button id="testBtn" type="button">알림 테스트</button>
+    <button id="checkNow" type="button" class="primary">지금 확인</button>
+  </section>
+
+  <section class="card">
+    <div class="feed-head">
+      <h2 id="feedTitle">최근 공시</h2>
+      <button id="markRead" type="button" class="link">모두 읽음</button>
+    </div>
+    <ul id="feed" class="feed"></ul>
+    <p class="empty" id="feedEmpty">표시할 공시가 없습니다.</p>
+  </section>
+
+  <p class="foot">GitHub가 DART를 확인해 이 페이지의 데이터를 갱신합니다 (한국 시간 06~22시 약 5분, 밤에는 약 15분 간격). '지금 확인'은 그 최신 데이터를 다시 불러옵니다. 알림은 이 탭이 열려 있을 때 옵니다.<br>관심 회사 목록은 이 브라우저에만 저장됩니다.</p>
+</main>
+
+<script src="app.js?v=5"></script>
+</body>
+</html>

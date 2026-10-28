@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>건대·한남 데이트 코스</title>
+<style>
+  :root { --bg:#f4f7fa; --card:#fff; --ink:#26303a; --sub:#6f7c88; --accent:#2f7de1; --line:#dde5ed; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16191d; --card:#20252a; --ink:#e8edf2; --sub:#9aa6b2; --accent:#5aa0ff; --line:#333b44; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; line-height:1.6; }
+  .wrap { max-width:640px; margin:0 auto; padding:32px 16px 48px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--sub); margin:0 0 28px; font-size:14px; }
+  .step { position:relative; padding-left:28px; padding-bottom:20px; border-left:2px solid var(--line); margin-left:8px; }
+  .step:last-of-type { border-left-color:transparent; padding-bottom:0; }
+  .step::before { content:""; position:absolute; left:-8px; top:6px; width:14px; height:14px; border-radius:50%; background:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .time { color:var(--accent); font-weight:700; font-size:14px; }
+  .tag { display:inline-block; font-size:12px; background:var(--line); border-radius:99px; padding:1px 10px; margin-left:6px; color:var(--sub); }
+  .name { font-size:18px; font-weight:700; margin:4px 0 2px; }
+  .addr { color:var(--sub); font-size:14px; margin:0 0 8px; }
+  a.map { display:inline-block; font-size:14px; color:#fff; background:var(--accent); text-decoration:none; padding:5px 12px; border-radius:8px; }
+  .move { font-size:13px; color:var(--sub); margin:-6px 0 14px 28px; }
+  .note { margin-top:28px; font-size:13px; color:var(--sub); border-top:1px solid var(--line); padding-top:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>건대·한남 데이트 코스</h1>
+  <p class="sub">성수 근처 동네로 넓힌 코스 · 서울맛집.xlsx 기준</p>
+
+  <div class="step">
+    <div class="card">
+      <span class="time">12:00</span><span class="tag">점심 · 광진구</span>
+      <div class="name">송화산시도삭면</div>
+      <p class="addr">서울 광진구 뚝섬로27길 48</p>
+      <a class="map" href="https://map.naver.com/p/search/%EC%86%A1%ED%99%94%EC%82%B0%EC%8B%9C%EB%8F%84%EC%82%AD%EB%A9%B4" target="_blank" rel="noopener">네이버 지도에서 보기</a>
+    </div>
+  </div>
+  <div class="move">↓ 한남동으로 지하철이나 택시로 이동</div>
+
+  <div class="step">
+    <div class="card">
+      <span class="time">14:30</span><span class="tag">카페 · 용산구</span>
+      <div class="name">베이커리 오월의종</div>
+      <p class="addr">서울 용산구 이태원로45길 34</p>
+      <a class="map" href="https://map.naver.com/p/search/%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC%20%EC%98%A4%EC%9B%94%EC%9D%98%EC%A2%85" target="_blank" rel="noopener">네이버 지도에서 보기</a>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="card">
+      <span class="time">16:00</span><span class="tag">산책</span>
+      <div class="name">한남동 골목 거닐기</div>
+      <p class="addr">아티장베이커스 한남(한남대로18길 26)도 들를 만합니다</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="card">
+      <span class="time">18:00</span><span class="tag">저녁 · 용산구</span>
+      <div class="name">산카레 한남</div>
+      <p class="addr">서울 용산구 이태원로54길 58-5</p>
+      <a class="map" href="https://map.naver.com/p/search/%EC%82%B0%EC%B9%B4%EB%A0%88%20%ED%95%9C%EB%82%A8" target="_blank" rel="noopener">네이버 지도에서 보기</a>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="card">
+      <span class="time">20:00</span><span class="tag">2차 · 용산구</span>
+      <div class="name">용산은행나무포차</div>
+      <p class="addr">서울 용산구 서빙고로 4-12</p>
+      <a class="map" href="https://map.naver.com/p/search/%EC%9A%A9%EC%82%B0%EC%9D%80%ED%96%89%EB%82%98%EB%AC%B4%ED%8F%AC%EC%B0%A8" target="_blank" rel="noopener">네이버 지도에서 보기</a>
+    </div>
+  </div>
+
+  <p class="note">엑셀에는 주소와 이용 가능 여부만 있어서, 메뉴와 분위기는 가게 이름을 보고 짐작했습니다. 이동 시간은 적지 않았으니 지도 앱에서 확인해 주세요. 가기 전에 영업시간도 확인해 주세요.</p>
+</div>
+</body>
+</html>

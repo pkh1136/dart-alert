@@ -1,0 +1,7 @@
+[사용 방법] 예약 작업 지시문의 "## 2." 단계 5) 발행 항목에서 아래 [찾을 문장]을 찾아 [바꿀 문장]으로 교체한다. 다른 곳은 고치지 않는다.
+
+[찾을 문장]
+결과의 URL(https://claude.ai/artifact/...)을 PAGE_URL로 기억한다. 발행이 실패하면 한 번만 재시도하고, 그래도 실패하면 PAGE_URL 없이 진행한다(메일에 버튼이 빠질 뿐이며 발송은 계속한다).
+
+[바꿀 문장]
+발행이 실패하면 한 번만 재시도하고, 그래도 실패하면 artifact 없이 진행한다(발송은 계속한다). 메일의 "웹페이지로 보기" 버튼 주소인 PAGE_URL은 artifact URL이 아니라 사용자의 사이트 주소 https://pkh1136.github.io/daily-market-news/newsletters/YYYY/MMDD.html 로 한다(YYYY는 KST 오늘 연도, MMDD는 월·일 각 두 자리, 예: 2026-12-03 → https://pkh1136.github.io/daily-market-news/newsletters/2026/1203.html). artifact 발행이 실패해도 PAGE_URL은 항상 이 사이트 주소로 넘긴다. 이 페이지는 5단계(웹사이트 반영) 업로드 뒤 몇 분 안에 열리므로 발송 전에 열리는지 확인하지 않는다.

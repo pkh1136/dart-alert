@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DART 공시 알림</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232f5bd3'/><path d='M16 7a6 6 0 0 0-6 6v4l-2 3h16l-2-3v-4a6 6 0 0 0-6-6zm-2.5 15a2.5 2.5 0 0 0 5 0z' fill='white'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <h1>DART 공시 알림</h1>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">준비 중…</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 인증키 등록 -->
+  <section class="card" id="keyCard" hidden>
+    <h2>DART 인증키 등록</h2>
+    <ol class="steps">
+      <li><a href="https://opendart.fss.or.kr/uss/umt/EgovMberInsertView.do" target="_blank" rel="noopener">opendart.fss.or.kr</a>에서 회원가입 후 <b>인증키 신청</b> (무료, 바로 발급)</li>
+      <li>마이페이지 → <b>오픈API 이용현황</b>에서 40자리 인증키 복사</li>
+      <li>아래에 붙여넣기 — 키는 이 PC의 <code>config.json</code>에만 저장됩니다</li>
+    </ol>
+    <form id="keyForm" class="row">
+      <input id="keyInput" type="password" placeholder="40자리 인증키" autocomplete="off" spellcheck="false">
+      <button type="submit" class="primary">등록</button>
+    </form>
+    <p class="msg" id="keyMsg"></p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <h2>관심 회사</h2>
+      <div class="search">
+        <input id="searchInput" type="search" placeholder="회사명 또는 종목코드 (예: 삼성전자, 005930)" autocomplete="off">
+        <ul id="searchResults" class="results" hidden></ul>
+      </div>
+      <p class="msg" id="searchMsg"></p>
+      <ul id="watchList" class="watch"></ul>
+      <p class="empty" id="watchEmpty">아직 관심 회사가 없습니다. 위에서 검색해 추가하세요.</p>
+    </section>
+
+    <section class="card settings">
+      <label>확인 주기
+        <select id="interval">
+          <option value="1">1분</option>
+          <option value="2">2분</option>
+          <option value="5">5분</option>
+          <option value="10">10분</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="sound"> 알림음</label>
+      <label class="check"><input type="checkbox" id="workHours"> 평일 07–20시에만 확인</label>
+      <button id="notifyBtn" type="button">데스크톱 알림 허용</button>
+      <button id="testBtn" type="button">알림 테스트</button>
+      <button id="checkNow" type="button" class="primary">지금 확인</button>
+    </section>
+
+    <section class="card">
+      <div class="feed-head">
+        <h2>최근 7일 공시</h2>
+        <button id="markRead" type="button" class="link">모두 읽음</button>
+      </div>
+      <ul id="feed" class="feed"></ul>
+      <p class="empty" id="feedEmpty">표시할 공시가 없습니다.</p>
+    </section>
+
+    <p class="foot">이 탭과 서버 창이 열려 있는 동안만 알림이 옵니다. 탭은 최소화해도 괜찮습니다.</p>
+  </div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>성수동 하루 데이트 코스</title>
+<style>
+  :root { --bg:#faf7f2; --card:#fff; --ink:#2b2b2b; --sub:#777; --accent:#e4572e; --line:#eadfd2; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1b1a; --card:#262524; --ink:#f0ece6; --sub:#a39d94; --accent:#ff7a52; --line:#3a3836; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; line-height:1.6; }
+  .wrap { max-width:640px; margin:0 auto; padding:32px 16px 48px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--sub); margin:0 0 28px; font-size:14px; }
+  .step { position:relative; padding-left:28px; padding-bottom:20px; border-left:2px solid var(--line); margin-left:8px; }
+  .step:last-of-type { border-left-color:transparent; padding-bottom:0; }
+  .step::before { content:""; position:absolute; left:-8px; top:6px; width:14px; height:14px; border-radius:50%; background:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .time { color:var(--accent); font-weight:700; font-size:14px; }
+  .tag { display:inline-block; font-size:12px; background:var(--line); border-radius:99px; padding:1px 10px; margin-left:6px; color:var(--sub); }
+  .name { font-size:18px; font-weight:700; margin:4px 0 2px; }
+  .addr { color:var(--sub); font-size:14px; margin:0 0 8px; }
+  a.map { display:inline-block; font-size:14px; color:#fff; background:var(--accent); text-decoration:none; padding:5px 12px; border-radius:8px; }
+  .alt { font-size:13px; color:var(--sub); margin-top:8px; }
+  .note { margin-top:28px; font-size:13px; color:var(--sub); border-top:1px solid var(--line); padding-top:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>성수동 하루 데이트 코스</h1>
+  <p class="sub">점심 → 카페 → 산책 → 저녁 → 2차 · 서울맛집.xlsx 기준</p>
+
+  <div class="step">
+    <div class="card">
+      <span class="time">12:00</span><span class="tag">점심</span>
+      <div class="name">성수망치버거</div>
+      <p class="addr">서울 성동구 성덕정3길 8</p>
+      <a class="map" href="https://map.naver.com/p/search/%EC%84%B1%EC%88%98%EB%A7%9D%EC%B9%98%EB%B2%84%EA%B1%B0" target="_blank" rel="noopener">네이버 지도에서 보기</a>
+      <div class="alt">다른 후보: 원산면옥 (성수이로 118)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="card">
+      <span class="time">14:00</span><span class="tag">카페</span>
+      <div class="name">피넛버터바나나</div>
+      <p class="addr">서울 성동구 아차산로7길 15-8</p>
+      <a class="map" href="https://map.naver.com/p/search/%ED%94%BC%EB%84%9B%EB%B2%84%ED%84%B0%EB%B0%94%EB%82%98%EB%82%98" target="_blank" rel="noopener">네이버 지도에서 보기</a>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="card">
+      <span class="time">15:30</span><span class="tag">산책</span>
+      <div class="name">연무장길 거닐기</div>
+      <p class="addr">가게 구경하며 천천히 걷기</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="card">
+      <span class="time">18:00</span><span class="tag">저녁</span>
+      <div class="name">기후</div>
+      <p class="addr">서울 성동구 성수이로 66</p>
+      <a class="map" href="https://map.naver.com/p/search/%EA%B8%B0%ED%9B%84%20%EC%84%B1%EC%88%98" target="_blank" rel="noopener">네이버 지도에서 보기</a>
+      <div class="alt">다른 후보: 뚝도지기 (성수이로 30-4)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="card">
+      <span class="time">20:00</span><span class="tag">2차</span>
+      <div class="name">나누리잡화점</div>
+      <p class="addr">서울 성동구 연무장길 47</p>
+      <a class="map" href="https://map.naver.com/p/search/%EB%82%98%EB%88%84%EB%A6%AC%EC%9E%A1%ED%99%94%EC%A0%90" target="_blank" rel="noopener">네이버 지도에서 보기</a>
+    </div>
+  </div>
+
+  <p class="note">엑셀에는 주소와 이용 가능 여부만 있어서, 메뉴와 분위기는 가게 이름을 보고 짐작했습니다. 가기 전에 영업시간을 꼭 확인해 주세요.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,215 @@
+[사용 방법] 예약 작업 지시문에서 '## 5. 웹사이트 반영' 으로 시작하는 부분부터 지시문 맨 끝까지(예전 export_site.py 코드 블록 포함)를 모두 지우고, 이 줄 아래 내용 전체를 그 자리에 붙여 넣는다. 이 [사용 방법] 줄은 붙여 넣지 않는다.
+
+## 5. 웹사이트 반영 (GitHub pkh1136/daily-market-news) — 3단계 발송 뒤, 4단계 보고 전에 수행
+메일 발송이 끝난 뒤(발송이 실패했어도) 같은 기사 목록을 기사별 한 줄 요약과 함께 사용자의 공개 사이트 https://pkh1136.github.io/daily-market-news/ 에 올린다. 이 단계가 실패해도 메일은 다시 보내지 않으며, 원인만 4단계 보고에 한 줄로 덧붙인다. 4단계 보고에는 "사이트 반영 여부(blob_sha 일치) / 요약 몇 건(탈락 몇 건)"도 함께 적는다.
+1) 아래 article_text.py 와 export_site.py 를 /home/claude/digest/tools/ 에 **그대로** 저장한다(Write 도구). digest_tools.py 와 같은 폴더여야 한다.
+2) `python3 -I /home/claude/digest/tools/article_text.py /home/claude/digest/work/manifest.json /home/claude/digest/work/texts.json`
+   - 기사 원문 페이지에서 원문 제목(og_title)·리드(og_desc)·본문 앞부분(text)만 모은다. 같은 사이트는 1.5초 간격으로 하나씩 열고, 막히면(429) 그 사이트의 나머지는 건너뛴다. 최대 약 2분.
+   - texts.json 은 요약을 쓰기 위한 참고 자료이며 사이트·메일 어디에도 올리지 않는다.
+3) 요약 작성: Read 도구로 /home/claude/digest/work/texts.json 을 읽고, 기사마다 한 줄 요약을 직접 써서 Write 도구로 /home/claude/digest/work/summaries.json 에 저장한다. 형식: {"a01": {"summary": "..."}, "a02": {"summary": "..."}, ...}
+   요약 규칙(어기면 아래 5)에서 자동으로 빠진다):
+   - 한국어 60~120자(최소 40자, 최대 140자). 기사 요지(무엇이 일어났고, 왜, 결과·전망)를 **자기 문장**으로 쓴다. 해외 기사도 한국어로 쓴다.
+   - 원문 문장이나 구절을 옮겨 쓰지 않는다. 같은 글자가 20자 이상 이어지면 탈락한다. 제목을 되풀이하지 말고 제목에 없는 정보(배경·수치·영향) 하나를 더한다.
+   - 숫자·인명·기업명·기관명은 texts.json 에 있는 것만 쓴다. 숫자를 바꾸거나 어림하지 않는다(원문에 없는 숫자가 있으면 탈락. '11월', '30일' 같은 날짜는 예외).
+   - texts.json 에 그 기사의 og_desc 와 text 가 모두 비어 있거나 error 인 기사는 요약을 쓰지 않는다(제목만 보고 추측하지 않는다).
+   - 평가·의견·투자 권유·과장 표현을 넣지 않는다. 의혹·소송 등은 원문이 쓴 범위 안에서 중립적으로 쓴다.
+4) THEME 작성: 오늘 기사 제목들을 보고 그날의 흐름을 한 줄(40자 이내, 한국어)로 직접 쓴다. 예: "엔비디아에 쏠린 월가, 코스피는 4거래일 연속 반등". 기사 문장을 그대로 옮기거나 따옴표로 인용하지 않는다. 지수 수치 등 확인하지 않은 숫자는 넣지 않는다.
+5) `python3 -I /home/claude/digest/tools/export_site.py /home/claude/digest/work/manifest.json /home/claude/digest/out /home/claude/digest/work/site_YYYY-MM-DD.json YYYY-MM-DD EDITION "LABEL" "TITLE" "THEME" /home/claude/digest/work/summaries.json /home/claude/digest/work/texts.json`
+   - YYYY-MM-DD는 KST 오늘 날짜, EDITION은 A 또는 B, LABEL은 웹페이지와 같다. TITLE은 웹페이지용 TITLE(이모지 없는 것: "M월 D일 X요일, 좋은 아침입니다" 또는 "M월 D일 X요일, 주말에 읽어볼 만한 이슈").
+   - 사진(status.json의 photo, 즉 인물 검토를 통과한 것)인 기사만 원본 이미지 주소가 들어간다. 해외 기사에는 원문 제목(title_orig)이 자동으로 들어간다.
+   - 요약은 규칙 검사(길이·원문 연속 일치·원문에 없는 숫자)를 통과한 것만 들어가고, 탈락한 것은 "탈락 a03: …"으로 출력된다. 탈락한 요약은 한 번만 고쳐 써서 summaries.json 을 다시 저장하고 5)를 다시 실행할 수 있다. 그래도 탈락하면 그 기사는 요약 없이 둔다.
+   - 스크립트가 사이트 빌드와 같은 규칙(필수 키, 카테고리 이름, http(s) URL, id 중복)으로 검사한다. `ERROR`가 출력되고 종료 코드가 1이면 업로드하지 말고 그 출력을 보고한다.
+   - 성공하면 마지막 줄에 `blob_sha=<40자> bytes=<n> items=<n>` 이 나온다. blob_sha를 기억한다.
+6) GitHub 커넥터 도구를 ToolSearch로 불러온다(쿼리 예: "github get_file_contents create_or_update_file"). 도구가 없으면 이 단계를 건너뛰고 "GitHub 커넥터 없음"이라고 보고한다.
+7) get_file_contents 로 owner=pkh1136, repo=daily-market-news, path=data/YYYY-MM-DD.json, ref=refs/heads/main 을 조회한다. 파일이 있으면 그 blob SHA를 OLD_SHA로 기억하고(같은 날 다시 실행되면 덮어쓰기), 없으면(404) 새 파일이다.
+8) Read 도구로 /home/claude/digest/work/site_YYYY-MM-DD.json 을 읽고, create_or_update_file 을 owner=pkh1136, repo=daily-market-news, branch=main, path=data/YYYY-MM-DD.json, message="YYYY-MM-DD 호", content=파일 내용 **전체를 한 글자도 바꾸지 않고 그대로**(줄바꿈 포함, 마지막 줄바꿈까지), 파일이 있었으면 sha=OLD_SHA 로 호출한다.
+9) 응답의 content.sha 가 5)의 blob_sha 와 같은지 확인한다. 다르면 옮겨 적는 중에 내용이 바뀐 것이므로 7)~8)을 한 번만 다시 한다(이때 OLD_SHA는 방금 올라간 파일의 SHA). 그래도 다르면 "사이트 파일 불일치"라고 보고한다.
+규칙: data/YYYY-MM-DD.json 한 파일 외에는 저장소의 어떤 파일도 만들거나 고치거나 지우지 않는다. 브랜치·PR을 만들지 않는다. 거부·충돌 오류가 나면 우회하지 말고 오류 메시지를 그대로 보고한다. 업로드하면 GitHub Actions가 시황·날씨를 채우고 사이트를 다시 빌드해 배포하므로 따로 기다리거나 확인하지 않는다.
+
+### article_text.py (그대로 저장)
+```python
+import json, sys, re, html, time, urllib.request, urllib.error, urllib.parse, concurrent.futures as cf
+# usage: article_text.py manifest.json out.json
+# 기사마다 원문 페이지에서 og:title·og:description·본문 앞부분(문단)만 뽑는다. 요약을 쓰기 위한 참고 자료이며 사이트에는 올리지 않는다.
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+      "Accept-Language": "ko,en;q=0.8"}
+man = json.load(open(sys.argv[1], encoding="utf-8"))
+def meta(h, key):
+    for pat in (r'<meta[^>]+(?:property|name)=["\']%s["\'][^>]+content=["\']([^"\']*)' % key,
+                r'<meta[^>]+content=["\']([^"\']*)["\'][^>]+(?:property|name)=["\']%s["\']' % key):
+        m = re.search(pat, h, re.I)
+        if m:
+            return html.unescape(m.group(1)).strip()
+    return ""
+def clean(s):
+    s = re.sub(r"<[^>]+>", " ", s)
+    return re.sub(r"\s+", " ", html.unescape(s)).strip()
+def fetch(url):
+    # 같은 사이트는 한 번에 하나씩, 간격을 두고 연다. 429(요청 과다)면 기다렸다가 두 번까지 다시 시도.
+    for wait in (0, 6, 15):
+        time.sleep(wait)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
+                return r.read(1_500_000).decode(r.headers.get_content_charset() or "utf-8", "ignore"), None
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                return None, f"HTTP {e.code}"
+        except Exception as e:
+            return None, type(e).__name__
+    return None, "HTTP 429"
+def one(it):
+    h, err = fetch(it["url"])
+    if h is None:
+        return it["id"], {"error": err}
+    h2 = re.sub(r"(?is)<(script|style|noscript|figure|figcaption|aside|nav|footer|header)\b.*?</\1>", " ", h)
+    paras = [clean(p) for p in re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", h2)]
+    paras = [p for p in paras if len(p) >= 40]
+    text = " ".join(paras)
+    desc = meta(h, "og:description")
+    if len(text) < 200:  # 문단(<p>) 없이 본문을 쓰는 곳: 본문 영역 class 를 찾고, 없으면 리드 문장 위치부터
+        m = re.search(r'(?is)<div[^>]+(?:id|class)=["\'][^"\']*(?:article-body|articletxt|article_body|news_body|art_txt)[^"\']*["\'][^>]*>(.*?)</div>', h2)
+        if m:
+            text = clean(m.group(1))
+        elif desc:
+            body = clean(re.sub(r"(?is)<head\b.*?</head>", " ", h2))
+            i = body.find(desc[:15])
+            text = body[i:i + 1500] if i >= 0 else ""
+    return it["id"], {"og_title": meta(h, "og:title"), "og_desc": desc, "text": text[:1500]}
+DEADLINE = time.time() + 150  # 전체 150초를 넘기면 남은 기사는 건너뛴다(요약 없이 진행)
+def host_batch(items):
+    res, blocked = [], False
+    for n, it in enumerate(items):
+        if blocked or time.time() > DEADLINE:
+            res.append((it["id"], {"error": "skipped"}))
+            continue
+        if n:
+            time.sleep(1.5)
+        iid, d = one(it)
+        blocked = d.get("error") == "HTTP 429"  # 계속 막히면 그 사이트의 나머지는 건너뛴다
+        res.append((iid, d))
+    return res
+by_host = {}
+for it in man:
+    by_host.setdefault(urllib.parse.urlsplit(it["url"]).netloc, []).append(it)
+out = {}
+with cf.ThreadPoolExecutor(6) as ex:
+    for batch in ex.map(host_batch, by_host.values()):
+        for iid, d in batch:
+            out[iid] = d
+out = {it["id"]: out[it["id"]] for it in man}
+json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+ok = sum(1 for d in out.values() if d.get("text") or d.get("og_desc"))
+print(f"본문 확보 {ok}/{len(out)}건", "실패:", [k for k, d in out.items() if not (d.get("text") or d.get("og_desc"))])
+```
+
+### export_site.py (그대로 저장)
+```python
+import json, sys, os, re, hashlib, difflib
+# usage: export_site.py manifest.json outdir out.json DATE EDITION "LABEL" "TITLE" "THEME" [summaries.json] [texts.json]
+# Writes data/YYYY-MM-DD.json for pkh1136/daily-market-news and prints its git blob sha.
+man = json.load(open(sys.argv[1], encoding="utf-8")); outdir = sys.argv[2]; out = sys.argv[3]
+date, ed, label, title, theme, sum_path, txt_path = (sys.argv[4:11] + [""] * 7)[:7]
+def load_opt(p):
+    try:
+        return json.load(open(p, encoding="utf-8")) if p else {}
+    except Exception as e:
+        print("경고:", p, "읽기 실패", type(e).__name__)
+        return {}
+sums = load_opt(sum_path); texts = load_opt(txt_path)
+_norm = lambda s: re.sub(r"[\W_]+", "", s or "")
+# 숫자 검사 대상: '11월', '30일' 같은 날짜 표현은 영문 원문(November 등)과 비교할 수 없어 뺀다
+_nums = lambda s: {n.replace(",", "") for n in re.findall(r"\d[\d,.]*\d(?![월일])|\d(?![\d월일])", s or "")}
+def check_summary(s, src_all, it_title):
+    """요약 검사: 길이 40~140자, 원문(리드·본문·제목)과 20자 이상 연속 일치 금지, 원문에 없는 숫자 금지."""
+    s = re.sub(r"\s+", " ", s or "").strip()
+    if not 40 <= len(s) <= 140:
+        return None, f"길이 {len(s)}자"
+    a, b = _norm(s), _norm(src_all + " " + it_title)
+    m = difflib.SequenceMatcher(None, a, b, autojunk=False).find_longest_match(0, len(a), 0, len(b))
+    if m.size >= 20:
+        return None, f"원문과 {m.size}자 연속 일치"
+    extra = _nums(s) - _nums(src_all + " " + it_title)
+    if extra:
+        return None, f"원문에 없는 숫자 {sorted(extra)}"
+    return s, None
+stats = {"summary": 0, "dropped": [], "title_orig": 0}
+CATS = ["시장", "증권·금융", "산업", "기업·IB", "우주항공", "세계정치", "글로벌경제", "읽을거리", "전망"]
+def load(name):
+    try:
+        return json.load(open(os.path.join(outdir, name), encoding="utf-8"))
+    except Exception:
+        return {}
+st = load("status.json"); imgs = load("imgs.json")
+def http(u):
+    return isinstance(u, str) and re.match(r"^https?://[^/\s]+", u) is not None
+_dt = None
+def photo_url(v):
+    # 사진(status=photo, 인물 검토 통과)인 기사만 원본 이미지 URL을 쓴다. digest_tools.og_image 재사용.
+    global _dt
+    u = v.get("img") or imgs.get(v.get("id"))
+    if u:
+        return u
+    try:
+        if _dt is None:
+            import importlib.util
+            p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "digest_tools.py")
+            spec = importlib.util.spec_from_file_location("digest_tools", p)
+            _dt = importlib.util.module_from_spec(spec); spec.loader.exec_module(_dt)
+        return _dt.og_image(v["url"])
+    except Exception:
+        return None
+errs = []
+if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date): errs.append("date 형식 오류: " + date)
+if ed not in ("A", "B"): errs.append("edition 오류: " + ed)
+if not label.strip() or not title.strip(): errs.append("label/title 비어 있음")
+items = []; seen = set()
+for v in man:
+    iid = v.get("id", "?")
+    it = {}
+    for k in ("id", "cat", "url", "title", "time", "src"):
+        val = v.get(k)
+        if not isinstance(val, str) or not val.strip():
+            errs.append(f"[{iid}] {k} 없음")
+        it[k] = (val or "").strip() if isinstance(val, str) else val
+    if iid in seen: errs.append(f"[{iid}] id 중복")
+    seen.add(iid)
+    if it.get("cat") not in CATS: errs.append(f"[{iid}] 알 수 없는 cat: {it.get('cat')}")
+    if not http(it.get("url")): errs.append(f"[{iid}] url이 http(s)가 아님")
+    if isinstance(v.get("kw"), str) and v["kw"].strip(): it["kw"] = v["kw"].strip()
+    if st.get(iid) == "photo":
+        u = photo_url(v)
+        if http(u): it["img"] = u
+    tx = texts.get(iid) or {}
+    src_all = " ".join(x for x in (tx.get("og_title"), tx.get("og_desc"), tx.get("text")) if x)
+    raw = (sums.get(iid) or {}).get("summary") if isinstance(sums.get(iid), dict) else sums.get(iid)
+    if raw and src_all:
+        s, why = check_summary(raw, src_all, it.get("title") or "")
+        if s:
+            it["summary"] = s; stats["summary"] += 1
+        else:
+            stats["dropped"].append(f"{iid}: {why}")
+    # 해외 기사: 원문 제목(og:title)을 그대로 보관 → 사이트의 '번역 제목' 배지 툴팁
+    if re.search(r"[A-Za-z]", it.get("src") or "") and re.search(r"[가-힣]", it.get("title") or ""):
+        ot = (tx.get("og_title") or "").strip()
+        m = re.search(r"\s+[-|–]\s+([^-|–]{2,40})$", ot)  # 끝의 ' - AOL' 같은 매체명 꼬리 제거
+        if m and any(p.strip().lower() in m.group(1).lower() or m.group(1).lower() in p.strip().lower()
+                     for p in re.split(r"[·,/]", it.get("src") or "") if p.strip()):
+            ot = ot[:m.start()].strip()
+        if ot and not re.search(r"[가-힣]", ot):
+            it["title_orig"] = ot[:300]; stats["title_orig"] += 1
+    items.append(it)
+if not items: errs.append("items 없음")
+if errs:
+    for e in errs: print("ERROR", e)
+    sys.exit(1)
+d = {"date": date, "edition": ed, "label": label.strip(), "title": title.strip()}
+if theme.strip(): d["theme"] = theme.strip()
+d["items"] = items
+s = json.dumps(d, ensure_ascii=False, indent=1) + "\n"
+b = s.encode("utf-8")
+open(out, "wb").write(b)
+print(f"요약 {stats['summary']}건 반영, 원문 제목 {stats['title_orig']}건, 요약 탈락 {len(stats['dropped'])}건")
+for x in stats["dropped"]:
+    print("  탈락", x)
+print(f"blob_sha={hashlib.sha1(b'blob %d' % len(b) + bytes([0]) + b).hexdigest()} bytes={len(b)} items={len(items)}")
+```

@@ -1,0 +1,71 @@
+name: DART 수집 및 배포
+
+# GitHub의 예약 실행(cron)은 바쁜 시간대에 자주 건너뛰어서, 믿을 수가 없다.
+# 그래서 실행이 끝날 때마다 잠시 기다렸다가 스스로 다음 실행을 띄운다(이어달리기).
+#  - 낮(한국 06~22시): 약 5분 간격 / 밤: 약 15분 간격
+#  - cron은 이어달리기가 끊겼을 때 다시 살리는 예비용
+#  - 같은 그룹에서 대기 중인 실행은 하나만 남으므로 이어달리기가 여러 줄로 늘어나지 않는다
+#  - 멈추려면: Actions 탭 → 이 워크플로 → Disable workflow
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write   # 다음 실행 띄우기 + 예약 실행 유지
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 회사 목록 캐시
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: corps-${{ github.run_id }}
+          restore-keys: corps-
+      - name: DART에서 데이터 받기
+        run: node scripts/build.mjs
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  next:
+    needs: build-deploy
+    if: always()   # 이번 수집이 실패해도 다음 실행은 띄운다
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 기다렸다가 다음 실행 띄우기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          hour=$(TZ=Asia/Seoul date +%-H)
+          if [ "$hour" -ge 6 ] && [ "$hour" -lt 22 ]; then wait=210; else wait=840; fi
+          echo "한국 시간 ${hour}시 → ${wait}초 뒤 다음 실행"
+          sleep "$wait"
+          gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/deploy.yml/enable" || true
