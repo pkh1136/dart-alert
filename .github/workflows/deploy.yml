@@ -1,0 +1,46 @@
+name: DART 수집 및 배포
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # 약 10분마다 (GitHub 사정에 따라 늦어질 수 있음)
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write   # 예약 실행이 60일 뒤 자동으로 꺼지지 않게 다시 켜는 용도
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: DART에서 데이터 받기
+        run: node scripts/build.mjs
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: 예약 실행 유지
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/deploy.yml/enable" || true
+        env:
+          GH_TOKEN: ${{ github.token }}
