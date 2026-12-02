@@ -4,7 +4,9 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          curl -sS -m 20 -o /dev/null -w "opendart https: %{http_code} connect=%{time_connect}s\n" "https://opendart.fss.or.kr/api/list.json?crtfc_key=0" || echo "opendart https failed"
-          curl -sS -m 20 -o /dev/null -w "dart.fss https: %{http_code} connect=%{time_connect}s\n" "https://dart.fss.or.kr/" || echo "dart.fss failed"
-          curl -sS -m 20 -o /dev/null -w "google: %{http_code}\n" "https://www.google.com/" || echo "google failed"
+      - env:
+          K: ${{ secrets.DART_API_KEY }}
+        run: |
+          curl -sS -m 300 -o corp.zip -w "corpCode: %{http_code} size=%{size_download} total=%{time_total}s\n" "https://opendart.fss.or.kr/api/corpCode.xml?crtfc_key=$K" || echo "corpCode failed"
+          curl -sS -m 120 -o list.json -w "list: %{http_code} size=%{size_download} total=%{time_total}s\n" "https://opendart.fss.or.kr/api/list.json?crtfc_key=$K&bgn_de=20261129&end_de=20261202&page_count=100" || echo "list failed"
+          head -c 200 list.json; echo
