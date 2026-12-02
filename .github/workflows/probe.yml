@@ -1,0 +1,10 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sS -m 20 -o /dev/null -w "opendart https: %{http_code} connect=%{time_connect}s\n" "https://opendart.fss.or.kr/api/list.json?crtfc_key=0" || echo "opendart https failed"
+          curl -sS -m 20 -o /dev/null -w "dart.fss https: %{http_code} connect=%{time_connect}s\n" "https://dart.fss.or.kr/" || echo "dart.fss failed"
+          curl -sS -m 20 -o /dev/null -w "google: %{http_code}\n" "https://www.google.com/" || echo "google failed"
