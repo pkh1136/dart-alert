@@ -105,6 +105,18 @@ a { color: var(--accent); }
 .feed a { color: var(--text); text-decoration: none; font-weight: 600; }
 .feed a:hover { color: var(--accent); text-decoration: underline; }
 .feed li.new { background: var(--new-soft); border-radius: 8px; }
+
+/* 회사별 색: 관심 회사 목록과 공시 목록에서 같은 색을 쓴다 */
+.c0 { --co: #2f5bd3; } .c1 { --co: #0c8a6c; } .c2 { --co: #b5470f; } .c3 { --co: #8a3fc4; }
+.c4 { --co: #c2255c; } .c5 { --co: #1c7ed6; } .c6 { --co: #6b7a12; } .c7 { --co: #8f5a00; }
+@media (prefers-color-scheme: dark) {
+  .c0 { --co: #7c9cf5; } .c1 { --co: #4fd1a8; } .c2 { --co: #ff9a5c; } .c3 { --co: #c39bff; }
+  .c4 { --co: #ff7aa8; } .c5 { --co: #6cb6ff; } .c6 { --co: #c4d35a; } .c7 { --co: #f0b552; }
+}
+.feed li { border-left: 4px solid var(--co, transparent); padding-left: 12px; }
+.feed .corp-name { font-weight: 800; font-size: 15px; color: var(--co); margin-bottom: 2px; }
+.watch li { border-left: 4px solid var(--co, var(--line)); }
+.watch .name b { color: var(--co); }
 .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }
 .tag.new { background: var(--new); color: #fff; }
 .tag.rm { background: var(--accent-soft); color: var(--accent); }

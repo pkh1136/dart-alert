@@ -129,7 +129,7 @@
   function renderWatch() {
     $('watchEmpty').hidden = watch.length > 0;
     $('watchList').innerHTML = watch.map((w, i) => `
-      <li>
+      <li class="c${i % 8}">
         <div class="name"><b>${esc(w.corp_name)}</b><small>${esc(w.stock_code || '비상장')} · ${esc(w.corp_code)}</small></div>
         <input type="text" data-kw="${i}" value="${esc(w.keywords)}" placeholder="키워드만 알림 (예: 유상증자, 배당)" title="쉼표로 여러 개. 비워두면 모든 공시 알림">
         <button type="button" data-del="${i}">삭제</button>
@@ -248,17 +248,19 @@
 
   function renderFeed() {
     if (data) $('feedTitle').textContent = `최근 공시 (${fmtDate(data.from)} ~ ${fmtDate(data.to)})`;
-    const codes = new Set(watch.map((w) => w.corp_code));
-    const all = items().filter((d) => codes.has(d.corp_code)).sort((a, b) => b.rcept_no.localeCompare(a.rcept_no));
+    const colorOf = Object.fromEntries(watch.map((w, i) => [w.corp_code, i % 8]));
+    const all = items().filter((d) => d.corp_code in colorOf).sort((a, b) => b.rcept_no.localeCompare(a.rcept_no));
     $('feedEmpty').hidden = all.length > 0;
     $('feed').innerHTML = all.map((d) => {
       const isNew = unread.has(d.rcept_no);
       const tags = (d.rm || '').split('').filter((c) => c.trim()).map((c) => `<span class="tag rm" title="${esc(RM[c] || c)}">${esc(c)}</span>`).join('');
-      return `<li class="${isNew ? 'new' : ''}">
+      const filer = d.flr_nm && d.flr_nm !== d.corp_name ? `<div class="corp">제출 ${esc(d.flr_nm)}</div>` : '';
+      return `<li class="c${colorOf[d.corp_code]}${isNew ? ' new' : ''}">
         <div class="date">${fmtDate(d.rcept_no.slice(0, 8))}</div>
         <div>
+          <div class="corp-name">${esc(d.corp_name)}</div>
           <div>${isNew ? '<span class="tag new">NEW</span>' : ''}${tags}<a href="${dartUrl(d.rcept_no)}" target="_blank" rel="noopener" data-no="${d.rcept_no}">${esc(d.report_nm)}</a></div>
-          <div class="corp">${esc(d.corp_name)} · 제출 ${esc(d.flr_nm)}</div>
+          ${filer}
         </div>
       </li>`;
     }).join('');
