@@ -49,8 +49,33 @@ async function getJson(url, tries = 3) {
   }
 }
 
-async function buildCorps() {
-  const res = await fetch(`${DART}/corpCode.xml?crtfc_key=${KEY}`, { signal: AbortSignal.timeout(60000) });
+// 회사 목록 파일(약 3.6MB)은 해외(Actions 서버)에서 받는 데 3분 넘게 걸린다.
+// 그래서 actions/cache 에 저장해 두고 1주일에 한 번만 새로 받는다.
+const CORP_CACHE = path.join(ROOT, '.cache', 'corps.json');
+const CORP_MAX_AGE = 7 * 86400e3;
+
+async function getCorps() {
+  let cached = null;
+  try { cached = JSON.parse(fs.readFileSync(CORP_CACHE, 'utf8')); } catch { /* 없음 */ }
+  if (cached && Date.now() - cached.fetched_at < CORP_MAX_AGE) {
+    console.log('회사 목록: 캐시 사용');
+    return cached.corps;
+  }
+  try {
+    const corps = await downloadCorps();
+    fs.mkdirSync(path.dirname(CORP_CACHE), { recursive: true });
+    fs.writeFileSync(CORP_CACHE, JSON.stringify({ fetched_at: Date.now(), corps }));
+    console.log('회사 목록: 새로 받음');
+    return corps;
+  } catch (err) {
+    if (!cached) throw err;
+    console.warn('회사 목록을 새로 받지 못해 이전 캐시를 씁니다:', err.message);
+    return cached.corps;
+  }
+}
+
+async function downloadCorps() {
+  const res = await fetch(`${DART}/corpCode.xml?crtfc_key=${KEY}`, { signal: AbortSignal.timeout(420000) });
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.readUInt32LE(0) !== 0x04034b50) throw new Error('회사 목록 오류: ' + buf.toString('utf8').slice(0, 300));
   const xml = unzipFirstFile(buf).toString('utf8');
@@ -80,7 +105,7 @@ async function buildDisclosures() {
   return { bgn, end, items };
 }
 
-const [corps, disc] = await Promise.all([buildCorps(), buildDisclosures()]);
+const [corps, disc] = await Promise.all([getCorps(), buildDisclosures()]);
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });

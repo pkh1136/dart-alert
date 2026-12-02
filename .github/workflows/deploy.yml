@@ -20,7 +20,7 @@ concurrency:
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -29,6 +29,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: 회사 목록 캐시
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: corps-${{ github.run_id }}
+          restore-keys: corps-
       - name: DART에서 데이터 받기
         run: node scripts/build.mjs
         env:
