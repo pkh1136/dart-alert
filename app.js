@@ -174,20 +174,29 @@
     fresh.forEach(notify);
   }
 
-  async function check() {
+  // manual: '지금 확인' 버튼으로 눌렀을 때 결과를 알려 준다
+  async function check(manual = false) {
     if (running) return;
     running = true;
     clearTimeout(timer);
+    const btn = $('checkNow');
+    btn.disabled = true;
+    btn.textContent = '확인 중…';
+    const before = data?.generated_at;
     try {
       data = await getJson('disclosures.json');
       process();
       const gen = new Date(data.generated_at);
       const ago = Math.round((Date.now() - gen) / 60000);
-      if (ago > 45) setStatus(`DART 데이터 ${hhmm(gen)} 기준 · ${ago}분째 갱신 안 됨`, 'err');
+      const changed = before && before !== data.generated_at;
+      if (ago > 30) setStatus(`DART 데이터 ${hhmm(gen)} 기준 · ${ago}분째 갱신 안 됨`, 'err');
+      else if (manual && !changed) setStatus(`방금 확인함 · 아직 새 데이터 없음 (DART 데이터 ${hhmm(gen)} 기준, ${ago}분 전)`, 'ok');
       else setStatus(`DART 데이터 ${hhmm(gen)} 기준 (${ago}분 전)`, 'ok');
     } catch (err) {
       setStatus(err.message, 'err');
     }
+    btn.disabled = false;
+    btn.textContent = '지금 확인';
     running = false;
     timer = setTimeout(check, settings.interval * 60 * 1000);
   }
@@ -266,7 +275,7 @@
   $('sound').checked = settings.sound;
   $('interval').addEventListener('change', (e) => { settings.interval = Number(e.target.value); save(); check(); });
   $('sound').addEventListener('change', (e) => { settings.sound = e.target.checked; save(); });
-  $('checkNow').addEventListener('click', check);
+  $('checkNow').addEventListener('click', () => check(true));
 
   renderWatch();
   updateNotifyBtn();
