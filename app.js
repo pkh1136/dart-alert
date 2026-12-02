@@ -14,7 +14,9 @@
   let seen = store.get('seen', {});              // rcept_no -> 처음 본 시각
   let unread = new Set(store.get('unread', [])); // 아직 안 읽은 새 공시
   let initialized = store.get('initialized', {});// corp_code -> 첫 확인 완료
-  const settings = Object.assign({ interval: 2, sound: true }, store.get('settings', {}));
+  const INTERVALS = [1, 5, 10];
+  const settings = Object.assign({ interval: 5, sound: true }, store.get('settings', {}));
+  if (!INTERVALS.includes(settings.interval)) settings.interval = 5; // 예전 설정(2분 등)은 5분으로
   let data = null;                                // 최근 disclosures.json
   let corps = null;                               // [[corp_code, name, stock]]
   let timer = null;
