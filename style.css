@@ -105,7 +105,9 @@ a { color: var(--accent); }
 .settings select { width: auto; padding: 6px 10px; }
 .settings .primary { margin-left: auto; }
 
-.feed-head { display: flex; justify-content: space-between; align-items: baseline; }
+.feed-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.feed-tools { display: flex; align-items: center; gap: 12px; }
+.feed-tools select { width: auto; padding: 4px 8px; font-size: 13px; }
 .feed { list-style: none; margin: 0; padding: 0; }
 .feed li { border-top: 1px solid var(--line); padding: 10px 4px; display: grid; grid-template-columns: 86px 1fr; gap: 12px; }
 .feed li:first-child { border-top: 0; }

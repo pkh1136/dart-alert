@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
 const DART = 'https://opendart.fss.or.kr/api';
-const DAYS = 4; // 오늘 포함 최근 4일 (월요일에도 지난 금요일 공시가 보이도록)
+const DAYS = 14; // 오늘 포함 최근 14일 (페이지에서 1/3/7/14일 중 고를 수 있게)
 const KEY = process.env.DART_API_KEY;
 
 if (!KEY) {

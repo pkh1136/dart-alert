@@ -15,8 +15,10 @@
   let unread = new Set(store.get('unread', [])); // 아직 안 읽은 새 공시
   let initialized = store.get('initialized', {});// corp_code -> 첫 확인 완료
   const INTERVALS = [1, 5, 10];
-  const settings = Object.assign({ interval: 5, sound: true }, store.get('settings', {}));
+  const settings = Object.assign({ interval: 5, sound: true, period: 3 }, store.get('settings', {}));
   if (!INTERVALS.includes(settings.interval)) settings.interval = 5; // 예전 설정(2분 등)은 5분으로
+  const PERIODS = [1, 3, 7, 14];
+  if (!PERIODS.includes(settings.period)) settings.period = 3;
   let data = null;                                // 최근 disclosures.json
   let corps = null;                               // [[corp_code, name, stock]]
   let timer = null;
@@ -33,6 +35,9 @@
   const dartUrl = (no) => `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${no}`;
   const fmtDate = (d) => `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}`;
   const hhmm = (d) => d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+  // 한국 시간 기준 n일 전(n=0이면 오늘)의 yyyymmdd
+  const kstYmdAgo = (n) => new Date(Date.now() + 9 * 3600e3 - n * 86400e3).toISOString().slice(0, 10).replace(/-/g, '');
+  const NOTIFY_DAYS = 4; // 알림은 최근 4일 이내 공시에만 (수집 범위가 넓어져도 옛날 공시로 알리지 않도록)
 
   function setStatus(text, kind = '') {
     $('status').className = 'status ' + kind;
@@ -166,7 +171,7 @@
       if (!w || seen[d.rcept_no]) continue;
       seen[d.rcept_no] = Date.now();
       // 처음 추가한 회사의 기존 공시는 알림 없이 '이미 본 것'으로 처리
-      if (initialized[d.corp_code] && matches(w, d)) { unread.add(d.rcept_no); fresh.push(d); }
+      if (initialized[d.corp_code] && matches(w, d) && d.rcept_no.slice(0, 8) >= kstYmdAgo(NOTIFY_DAYS - 1)) { unread.add(d.rcept_no); fresh.push(d); }
     }
     watch.forEach((w) => { initialized[w.corp_code] = true; });
     save();
@@ -249,9 +254,10 @@
   const RM = { 유: '유가증권시장 소관', 코: '코스닥시장 소관', 채: '채권상장법인', 넥: '코넥스시장 소관', 공: '공정위 공시', 연: '연결재무제표 포함', 정: '정정 제출 있음', 철: '철회' };
 
   function renderFeed() {
-    if (data) $('feedTitle').textContent = `최근 공시 (${fmtDate(data.from)} ~ ${fmtDate(data.to)})`;
+    const from = kstYmdAgo(settings.period - 1);
+    $('feedTitle').textContent = `최근 공시 (${fmtDate(from)} ~ ${fmtDate(kstYmdAgo(0))})`;
     const colorOf = Object.fromEntries(watch.map((w, i) => [w.corp_code, i % 8]));
-    const all = items().filter((d) => d.corp_code in colorOf).sort((a, b) => b.rcept_no.localeCompare(a.rcept_no));
+    const all = items().filter((d) => d.corp_code in colorOf && d.rcept_no.slice(0, 8) >= from).sort((a, b) => b.rcept_no.localeCompare(a.rcept_no));
     $('feedEmpty').hidden = all.length > 0;
     $('feed').innerHTML = all.map((d) => {
       const isNew = unread.has(d.rcept_no);
@@ -277,6 +283,8 @@
   // ---------- 설정 ----------
   $('interval').value = String(settings.interval);
   $('sound').checked = settings.sound;
+  $('period').value = String(settings.period);
+  $('period').addEventListener('change', (e) => { settings.period = Number(e.target.value); save(); renderFeed(); });
   $('interval').addEventListener('change', (e) => { settings.interval = Number(e.target.value); save(); check(); });
   $('sound').addEventListener('change', (e) => { settings.sound = e.target.checked; save(); });
   $('checkNow').addEventListener('click', () => check(true));
