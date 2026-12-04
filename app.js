@@ -182,6 +182,7 @@
     const btn = $('checkNow');
     btn.disabled = true;
     btn.textContent = '확인 중…';
+    $('logoBtn').classList.add('spin');
     const before = data?.generated_at;
     try {
       data = await getJson('disclosures.json');
@@ -197,6 +198,7 @@
     }
     btn.disabled = false;
     btn.textContent = '지금 확인';
+    $('logoBtn').classList.remove('spin');
     running = false;
     timer = setTimeout(check, settings.interval * 60 * 1000);
   }
@@ -278,6 +280,7 @@
   $('interval').addEventListener('change', (e) => { settings.interval = Number(e.target.value); save(); check(); });
   $('sound').addEventListener('change', (e) => { settings.sound = e.target.checked; save(); });
   $('checkNow').addEventListener('click', () => check(true));
+  $('logoBtn').addEventListener('click', () => check(true));
 
   renderWatch();
   updateNotifyBtn();
